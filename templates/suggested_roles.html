@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suggested Roles - AI Job Readiness Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 80px 0;
+            color: white;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .gradient-sphere {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.3) 0%, rgba(168,85,247,0.1) 100%);
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 20s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .role-card {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-color: #a855f7;
+            background: rgba(168,85,247,0.1);
+        }
+        
+        .role-card.selected {
+            border: 2px solid #a855f7;
+            background: rgba(168,85,247,0.2);
+        }
+        
+        .role-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .role-description {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+        
+        .company-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .company-badge:hover, .company-badge.active {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+        }
+        
+        .btn-continue {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-continue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99,102,241,0.4);
+        }
+        
+        .btn-continue:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .form-control {
+            background: #1a1a2e;
+            border: 1px solid rgba(168,85,247,0.3);
+            color: white;
+            border-radius: 15px;
+            padding: 12px;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            background: #1a1a2e;
+            border-color: #a855f7;
+            color: white;
+            box-shadow: 0 0 0 0.2rem rgba(168,85,247,0.25);
+            outline: none;
+        }
+        
+        label {
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .card {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .text-muted {
+            color: rgba(255,255,255,0.5) !important;
+        }
+        
+        .ai-badge-header {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        
+        .alert {
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-danger {
+            background: rgba(239,68,68,0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+        
+        .alert-info {
+            background: rgba(59,130,246,0.2);
+            border: 1px solid #3b82f6;
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="gradient-sphere"></div>
+        <div class="gradient-sphere" style="bottom: -200px; right: -200px; top: auto;"></div>
+    </div>
+    
+    <div class="container">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-white">Based on Your Interests</h1>
+            <p class="lead text-white-50">Select a role to see detailed AI-powered skill gap analysis</p>
+        </div>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div id="alertContainer"></div>
+                
+                <div id="roles-container"></div>
+                
+                <div id="details-form" style="display: none;" class="mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="text-white mb-4">
+                                Customize Your Analysis
+                                <span class="ai-badge-header"><i class="fas fa-robot me-1"></i>Groq AI Enhanced</span>
+                            </h4>
+                            
+                            <div class="mb-4">
+                                <label class="form-label"><i class="fas fa-building me-2"></i>Target Company</label>
+                                <div id="companyButtons" class="mt-2">
+                                    <span class="company-badge" data-company="Google">Google</span>
+                                    <span class="company-badge" data-company="Microsoft">Microsoft</span>
+                                    <span class="company-badge" data-company="Amazon">Amazon</span>
+                                    <span class="company-badge" data-company="Flipkart">Flipkart</span>
+                                    <span class="company-badge" data-company="Deloitte">Deloitte</span>
+                                    <span class="company-badge" data-company="Other">Other</span>
+                                </div>
+                                <input type="text" id="otherCompany" class="form-control mt-2" placeholder="Enter company name" style="display: none;">
+                            </div>
+                            
+                            <button id="analyze-btn" class="btn btn-continue mt-3">
+                                <i class="fas fa-robot me-2"></i>Analyze with AI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const suggestedRoles = JSON.parse(sessionStorage.getItem('suggestedRoles') || '["Software Engineer", "Data Scientist", "Frontend Developer"]');
+        let selectedRole = null;
+
+        const roleDescriptions = {
+            'Software Engineer': 'Design, develop, and maintain software applications',
+            'Data Scientist': 'Analyze data, build models, and derive insights',
+            'Frontend Developer': 'Build responsive and interactive user interfaces',
+            'Backend Developer': 'Create server-side logic and databases',
+            'DevOps Engineer': 'Manage infrastructure, CI/CD, and deployment',
+            'Full Stack Developer': 'Work on both frontend and backend systems',
+            'Machine Learning Engineer': 'Build and deploy ML models',
+            'Product Manager': 'Drive product strategy and development'
+        };
+
+        function showAlert(message, type = 'info') {
+            const container = document.getElementById('alertContainer');
+            container.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'danger' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = container.querySelector('.alert');
+                if (alert) alert.remove();
+            }, 5000);
+        }
+
+        function renderRoles() {
+            const container = document.getElementById('roles-container');
+            container.innerHTML = suggestedRoles.map(role => `
+                <div class="role-card" onclick="selectRole('${role.replace(/'/g, "\\'")}')">
+                    <h3 class="role-title">${role}</h3>
+                    <p class="role-description">${roleDescriptions[role] || 'Click to analyze this role'}</p>
+                </div>
+            `).join('');
+        }
+
+        function selectRole(role) {
+            selectedRole = role;
+            document.querySelectorAll('.role-card').forEach(card => card.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            document.getElementById('details-form').style.display = 'block';
+            
+            // Scroll to form
+            document.getElementById('details-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Company selection
+        document.querySelectorAll('.company-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                document.querySelectorAll('.company-badge').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                if (this.dataset.company === 'Other') {
+                    document.getElementById('otherCompany').style.display = 'block';
+                } else {
+                    document.getElementById('otherCompany').style.display = 'none';
+                }
+            });
+        });
+
+        document.getElementById('analyze-btn').addEventListener('click', async () => {
+            if (!selectedRole) {
+                showAlert('Please select a role first', 'danger');
+                return;
+            }
+
+            let company = document.querySelector('.company-badge.active')?.dataset.company;
+            
+            if (!company) {
+                showAlert('Please select a target company', 'danger');
+                return;
+            }
+            
+            if (company === 'Other') {
+                company = document.getElementById('otherCompany').value;
+                if (!company) {
+                    showAlert('Please enter company name', 'danger');
+                    return;
+                }
+            }
+
+            const btn = document.getElementById('analyze-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>🤖 AI Analyzing with Groq...';
+            btn.disabled = true;
+
+            try {
+                console.log('Sending request to /api/ai-analyze with:', { role: selectedRole, company: company });
+                
+                const response = await fetch('/api/ai-analyze', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        role: selectedRole,
+                        company: company
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    sessionStorage.setItem('analysisResults', JSON.stringify(data));
+                    sessionStorage.setItem('targetRole', selectedRole);
+                    sessionStorage.setItem('targetCompany', company);
+                    sessionStorage.setItem('aiEnhanced', data.ai_enhanced || false);
+                    
+                    window.location.href = '/results';
+                } else {
+                    showAlert('Error: ' + (data.error || 'Unknown error'), 'danger');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Detailed error:', error);
+                showAlert('Error connecting to AI service: ' + error.message, 'danger');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Initialize
+        renderRoles();
+        
+        // Set default selected company
+        setTimeout(() => {
+            const defaultCompany = document.querySelector('.company-badge');
+            if (defaultCompany) {
+                defaultCompany.classList.add('active');
+            }
+        }, 100);
+    </script>
+    
+    <!-- Bootstrap JS for alerts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

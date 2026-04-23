@@ -3,23 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Skills - AI Job Readiness Platform</title>
+    <title>Manage Skills - GetSetHire</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
-            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1e293b;
             padding: 50px 0;
         }
         
         .sidebar {
-            background: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(10px);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
             min-height: 100vh;
-            border-right: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid #e2e8f0;
             position: fixed;
             top: 0;
             left: 0;
@@ -27,7 +27,7 @@
         }
         
         .sidebar .nav-link {
-            color: rgba(255,255,255,0.7);
+            color: #64748b;
             padding: 12px 20px;
             margin: 5px 0;
             border-radius: 10px;
@@ -35,7 +35,7 @@
         }
         
         .sidebar .nav-link:hover, .sidebar .nav-link.active {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
         }
         
@@ -45,27 +45,35 @@
         }
         
         .skill-card {
-            background: rgba(20, 20, 20, 0.95);
+            background: white;
             border-radius: 20px;
             padding: 30px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .skill-badge {
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
-            border: 1px solid rgba(168,85,247,0.3);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             padding: 10px 20px;
             border-radius: 50px;
             margin: 8px;
             transition: all 0.3s ease;
+            color: #1e293b;
         }
         
         .skill-badge:hover {
             transform: translateY(-2px);
-            background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(168,85,247,0.3));
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+        }
+        
+        .skill-badge:hover .remove-skill {
+            color: white;
         }
         
         .skill-badge .remove-skill {
@@ -77,14 +85,15 @@
         
         .skill-badge .remove-skill:hover {
             transform: scale(1.2);
-            color: #ff6666;
+            color: #dc2626;
         }
         
         .add-skill-form {
-            background: rgba(255,255,255,0.05);
+            background: #f8fafc;
             border-radius: 15px;
             padding: 20px;
             margin-top: 20px;
+            border: 1px solid #e2e8f0;
         }
         
         .suggested-skills {
@@ -93,23 +102,26 @@
         
         .suggested-skill {
             display: inline-block;
-            background: rgba(255,255,255,0.08);
-            border: 1px dashed rgba(168,85,247,0.3);
+            background: #f1f5f9;
+            border: 1px dashed #cbd5e1;
             padding: 8px 16px;
             border-radius: 50px;
             margin: 5px;
             cursor: pointer;
             transition: all 0.3s;
             font-size: 14px;
+            color: #1e293b;
         }
         
         .suggested-skill:hover {
-            background: rgba(168,85,247,0.3);
-            border-color: #a855f7;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
+            transform: translateY(-2px);
         }
         
         .btn-gradient {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
             border: none;
             padding: 10px 25px;
@@ -119,48 +131,51 @@
         
         .btn-gradient:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(99,102,241,0.4);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
         }
         
         .btn-outline-secondary {
-            border-color: rgba(255,255,255,0.3);
-            color: white;
+            border-color: #cbd5e1;
+            color: #475569;
+            background: white;
         }
         
         .btn-outline-secondary:hover {
-            background: rgba(255,255,255,0.1);
-            border-color: white;
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #1e293b;
         }
         
         .form-control {
-            background: rgba(30,30,40,0.9);
-            border: 1px solid rgba(168,85,247,0.3);
-            color: white;
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
             border-radius: 50px;
             padding: 12px 20px;
         }
         
         .form-control:focus {
-            background: rgba(30,30,40,0.9);
-            border-color: #a855f7;
-            color: white;
-            box-shadow: 0 0 0 0.2rem rgba(168,85,247,0.25);
+            background: white;
+            border-color: #667eea;
+            color: #1e293b;
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+            outline: none;
         }
         
         .form-control::placeholder {
-            color: rgba(255,255,255,0.4);
+            color: #94a3b8;
         }
         
         .alert-success {
-            background: rgba(16,185,129,0.2);
-            border: 1px solid #10b981;
-            color: #10b981;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            color: #166534;
         }
         
         .alert-danger {
-            background: rgba(239,68,68,0.2);
-            border: 1px solid #ef4444;
-            color: #ef4444;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
         }
         
         @keyframes fadeIn {
@@ -179,7 +194,26 @@
         .skill-count {
             font-size: 2rem;
             font-weight: 700;
-            color: #a855f7;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        h2, h4, h5, h6 {
+            color: #1e293b;
+        }
+        
+        .text-muted {
+            color: #64748b !important;
+        }
+        
+        hr {
+            border-color: #e2e8f0;
+        }
+        
+        .small.text-muted {
+            color: #64748b !important;
         }
     </style>
 </head>
@@ -187,8 +221,8 @@
     <!-- Sidebar -->
     <div class="sidebar p-3">
         <div class="text-center mb-4">
-            <i class="fas fa-brain fa-3x mb-2" style="color: #a855f7;"></i>
-            <h5>SkillGap AI</h5>
+            <i class="fas fa-brain fa-3x mb-2" style="color: #667eea;"></i>
+            <h5 style="color: #1e293b;">GetSetHire</h5>
             <p class="small text-muted">Welcome!</p>
         </div>
         <nav class="nav flex-column">
@@ -231,7 +265,7 @@
                     <div class="skill-card">
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h4 class="mb-0">
-                                <i class="fas fa-list me-2" style="color: #a855f7;"></i>
+                                <i class="fas fa-list me-2" style="color: #667eea;"></i>
                                 Your Skills
                             </h4>
                             <span class="skill-count" id="skillCount">0</span>
@@ -240,7 +274,7 @@
                         <div id="skillsList" class="mb-4">
                             <!-- Skills will be loaded here -->
                             <div class="text-center text-muted py-5">
-                                <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                                <i class="fas fa-spinner fa-spin fa-2x mb-3" style="color: #667eea;"></i>
                                 <p>Loading your skills...</p>
                             </div>
                         </div>
@@ -261,7 +295,7 @@
                         
                         <div class="suggested-skills">
                             <h6 class="mb-3 text-muted">
-                                <i class="fas fa-lightbulb me-2"></i>
+                                <i class="fas fa-lightbulb me-2" style="color: #f59e0b;"></i>
                                 Suggested Skills (In-demand)
                             </h6>
                             <div id="suggestedSkillsList">
@@ -277,14 +311,14 @@
                             <i class="fas fa-info-circle me-2" style="color: #f59e0b;"></i>
                             Why Manage Skills?
                         </h5>
-                        <div class="text-muted" style="font-size: 14px; line-height: 1.6;">
+                        <div style="font-size: 14px; line-height: 1.6; color: #475569;">
                             <p>✓ <strong>Improve Accuracy</strong> - Add skills that might have been missed by resume parsing</p>
                             <p>✓ <strong>Remove Irrelevant</strong> - Delete skills that don't match your expertise</p>
                             <p>✓ <strong>Stay Updated</strong> - Add new skills as you learn them</p>
                             <p>✓ <strong>Better Analysis</strong> - Your skill gap analysis will reflect your actual skills</p>
                         </div>
                         
-                        <hr class="my-3" style="border-color: rgba(255,255,255,0.1);">
+                        <hr class="my-3">
                         
                         <div class="mt-3">
                             <small class="text-muted">
@@ -321,7 +355,6 @@
         // Load skills on page load
         document.addEventListener('DOMContentLoaded', () => {
             loadSkills();
-            loadSuggestedSkills();
         });
         
         function loadSkills() {
@@ -330,6 +363,7 @@
                 .then(data => {
                     currentSkills = data.skills || [];
                     renderSkills();
+                    loadSuggestedSkills();
                 })
                 .catch(error => {
                     console.error('Error loading skills:', error);
@@ -346,7 +380,7 @@
             if (currentSkills.length === 0) {
                 container.innerHTML = `
                     <div class="text-center text-muted py-4">
-                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <i class="fas fa-inbox fa-3x mb-3" style="color: #cbd5e1;"></i>
                         <p>No skills added yet</p>
                         <small>Upload a resume or add skills manually</small>
                     </div>
@@ -355,7 +389,7 @@
             }
             
             container.innerHTML = currentSkills.map(skill => `
-                <div class="skill-badge" data-skill="${skill}">
+                <div class="skill-badge" data-skill="${escapeHtml(skill)}">
                     <i class="fas fa-code"></i>
                     <span>${escapeHtml(skill)}</span>
                     <i class="fas fa-times-circle remove-skill" onclick="removeSkill('${escapeHtml(skill)}')"></i>
@@ -388,6 +422,7 @@
                 if (data.success) {
                     currentSkills = data.skills;
                     renderSkills();
+                    loadSuggestedSkills();
                     showToast(`✓ "${skill}" added successfully!`, 'success');
                     input.value = '';
                 } else {
@@ -412,6 +447,7 @@
                     if (data.success) {
                         currentSkills = data.skills;
                         renderSkills();
+                        loadSuggestedSkills();
                         showToast(`✓ "${skill}" removed`, 'success');
                     } else {
                         showToast(data.error || 'Failed to remove skill', 'error');
@@ -465,31 +501,6 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
-        
-        // Update suggested skills when skills change
-        function updateSuggestedSkills() {
-            const container = document.getElementById('suggestedSkillsList');
-            if (!container) return;
-            
-            const skillsToShow = suggestedSkillsList.filter(
-                skill => !currentSkills.some(s => s.toLowerCase() === skill.toLowerCase())
-            ).slice(0, 12);
-            
-            container.innerHTML = skillsToShow.map(skill => `
-                <span class="suggested-skill" onclick="addSuggestedSkill('${skill}')">
-                    <i class="fas fa-plus-circle me-1" style="font-size: 12px;"></i>
-                    ${skill}
-                </span>
-            `).join('');
-        }
-        
-        // Override renderSkills to also update suggestions
-        const originalRenderSkills = renderSkills;
-        window.renderSkills = function() {
-            originalRenderSkills();
-            updateSuggestedSkills();
-        };
-        renderSkills = window.renderSkills;
     </script>
 </body>
 </html>

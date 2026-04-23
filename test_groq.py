@@ -1,17 +1,14 @@
-# test_groq_simple.py
+# test_groq.py
 from ai_service import ai_service
 
-print("Testing Groq connection...")
-
 result = ai_service.generate_personalized_roadmap(
-    ["Docker", "Kubernetes"], 
-    "DevOps Engineer", 
-    84,  # 12 weeks
-    10   # 10 hours/week
+    missing_skills=["Docker", "Kubernetes"],
+    target_role="DevOps Engineer",
+    preparation_days=30,
+    weekly_hours=10
 )
 
 if result:
-    print("✅ SUCCESS! Got response:")
-    print(result[:500])
+    print("✅ Groq API called successfully!")
 else:
-    print("❌ FAILED - No response")
+    print("❌ Groq API failed")

@@ -23,7 +23,6 @@ scraper = NaukriScraper()
 
 # Database helper functions
 def get_db():
-    # Ensure instance directory exists
     os.makedirs('instance', exist_ok=True)
     conn = sqlite3.connect('instance/job_ready.db')
     conn.row_factory = sqlite3.Row
@@ -33,16 +32,15 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
     
-    # Users table
     c.execute('''CREATE TABLE IF NOT EXISTS users
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   name TEXT NOT NULL,
                   email TEXT UNIQUE NOT NULL,
                   password TEXT NOT NULL,
                   resume_path TEXT,
+                  dob TEXT,
                   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)''')
     
-    # User skills table
     c.execute('''CREATE TABLE IF NOT EXISTS user_skills
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   user_id INTEGER,
@@ -50,7 +48,6 @@ def init_db():
                   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                   FOREIGN KEY (user_id) REFERENCES users (id))''')
     
-    # Analysis results table
     c.execute('''CREATE TABLE IF NOT EXISTS analysis_results
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   user_id INTEGER,
@@ -62,7 +59,6 @@ def init_db():
                   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                   FOREIGN KEY (user_id) REFERENCES users (id))''')
     
-    # Progress tasks table
     c.execute('''CREATE TABLE IF NOT EXISTS progress_tasks
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   user_id INTEGER,
@@ -74,7 +70,6 @@ def init_db():
                   FOREIGN KEY (user_id) REFERENCES users (id),
                   FOREIGN KEY (analysis_id) REFERENCES analysis_results (id))''')
     
-    # Daily progress log
     c.execute('''CREATE TABLE IF NOT EXISTS progress_log
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   user_id INTEGER,
@@ -85,19 +80,28 @@ def init_db():
                   FOREIGN KEY (user_id) REFERENCES users (id),
                   FOREIGN KEY (analysis_id) REFERENCES analysis_results (id))''')
     
+    c.execute('''CREATE TABLE IF NOT EXISTS video_progress
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  user_id INTEGER,
+                  skill TEXT,
+                  progress INTEGER DEFAULT 0,
+                  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  FOREIGN KEY (user_id) REFERENCES users (id),
+                  UNIQUE(user_id, skill))''')
+    
     conn.commit()
     conn.close()
 
 def hash_password(password):
     return hashlib.sha256(password.encode()).hexdigest()
 
-def create_user(name, email, password):
+def create_user(name, email, password, dob=None):
     try:
         conn = get_db()
         c = conn.cursor()
         hashed_pw = hash_password(password)
-        c.execute("INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
-                 (name, email, hashed_pw))
+        c.execute("INSERT INTO users (name, email, password, dob) VALUES (?, ?, ?, ?)",
+                 (name, email, hashed_pw, dob))
         conn.commit()
         user_id = c.lastrowid
         conn.close()
@@ -175,7 +179,6 @@ def get_latest_analysis(user_id):
     return None
 
 def get_all_analyses(user_id):
-    """Get all analyses for a user"""
     conn = get_db()
     c = conn.cursor()
     c.execute("""SELECT id, role, company, readiness_score, created_at 
@@ -187,7 +190,6 @@ def get_all_analyses(user_id):
     return [dict(row) for row in results]
 
 def get_analysis_by_id(analysis_id, user_id):
-    """Get a specific analysis for a user"""
     conn = get_db()
     c = conn.cursor()
     c.execute("""SELECT * FROM analysis_results 
@@ -210,6 +212,12 @@ def create_tasks_for_analysis(user_id, analysis_id, lacking_skills):
     """Create checklist tasks for each missing skill"""
     conn = get_db()
     c = conn.cursor()
+    
+    # First delete any existing tasks for this analysis
+    c.execute("DELETE FROM progress_tasks WHERE analysis_id = ? AND user_id = ?", 
+              (analysis_id, user_id))
+    
+    # Create new tasks
     for skill in lacking_skills:
         tasks = [
             f"Complete a course on {skill.title()}",
@@ -221,11 +229,12 @@ def create_tasks_for_analysis(user_id, analysis_id, lacking_skills):
                          (user_id, analysis_id, skill, task, completed) 
                          VALUES (?, ?, ?, ?, 0)""",
                       (user_id, analysis_id, skill, task))
+    
     conn.commit()
     conn.close()
+    print(f"✅ Created {len(lacking_skills) * 3} tasks for analysis {analysis_id}")
 
 def get_tasks_for_analysis(analysis_id, user_id):
-    """Get all tasks for a specific analysis"""
     conn = get_db()
     c = conn.cursor()
     c.execute("""SELECT * FROM progress_tasks 
@@ -236,7 +245,6 @@ def get_tasks_for_analysis(analysis_id, user_id):
     return [{'id': t['id'], 'skill': t['skill'], 'task': t['task'], 'completed': t['completed']} for t in tasks]
 
 def update_task_status(task_id, completed):
-    """Mark a task as completed"""
     conn = get_db()
     c = conn.cursor()
     c.execute("UPDATE progress_tasks SET completed = ? WHERE id = ?", (completed, task_id))
@@ -267,17 +275,20 @@ def get_updated_readiness_score(analysis_id, user_id):
     
     conn.close()
     
-    # Calculate new score
+    # Calculate new score based on completed skills (not just tasks)
     if len(lacking_skills) > 0:
-        skills_learned = len([s for s in lacking_skills if s in completed_skills])
-        improvement = (skills_learned / len(lacking_skills)) * 30
-        new_score = min(original_score + improvement, 100)
+        # Each completed skill gives equal weight
+        skills_completed = len([s for s in lacking_skills if s in completed_skills])
+        # Score = original_score + improvement based on completed skills
+        # Max improvement = 100 - original_score
+        max_improvement = 100 - original_score
+        improvement = (skills_completed / len(lacking_skills)) * max_improvement
+        new_score = min(100, original_score + improvement)
         return int(new_score)
     
     return original_score
 
 def normalize_skill(skill):
-    """Normalize skill names for consistent matching"""
     skill_lower = skill.lower().strip()
     if skill_lower in ['c', 'c language']:
         return 'c'
@@ -300,7 +311,6 @@ def normalize_skill(skill):
     return skill_lower
 
 def get_fallback_requirements(role, company):
-    """Realistic fallback requirements"""
     fallback_db = {
         'Software Engineer': ['Python', 'Java', 'SQL', 'Data Structures', 'Algorithms', 'OOP', 'Problem Solving', 'Git', 'Communication'],
         'Data Scientist': ['Python', 'SQL', 'Machine Learning', 'Statistics', 'Pandas', 'Data Visualization', 'Communication'],
@@ -312,8 +322,14 @@ def get_fallback_requirements(role, company):
     return fallback_db.get(role, ['Python', 'JavaScript', 'SQL', 'Communication', 'Problem Solving'])
 
 def generate_dynamic_roadmap(missing_skills, total_weeks, weekly_hours=10):
-    """Generate a personalized roadmap based on available time in weeks"""
     num_skills = len(missing_skills)
+    
+    if total_weeks >= num_skills * 2:
+        confidence_level = "High - You have plenty of time!"
+    elif total_weeks >= num_skills:
+        confidence_level = "Medium - Stay consistent"
+    else:
+        confidence_level = "Challenging - Need more time or hours"
     
     if num_skills == 0:
         weekly_plan = []
@@ -335,13 +351,12 @@ def generate_dynamic_roadmap(missing_skills, total_weeks, weekly_hours=10):
             'recommended_hours_per_week': weekly_hours,
             'weekly_plan': weekly_plan[:total_weeks],
             'learning_resources': {},
-            'study_strategy': f'Focus on interview preparation since you have all required skills! Study {weekly_hours} hours/week.',
+            'study_strategy': f'Focus on interview preparation. Study {weekly_hours} hours/week.',
             'skills_to_master': 0,
-            'confidence_level': 'High'
+            'confidence_level': confidence_level
         }
     
     skills_per_week = max(1, min(2, (num_skills + total_weeks - 1) // total_weeks))
-    
     weekly_plan = []
     skill_index = 0
     
@@ -350,9 +365,8 @@ def generate_dynamic_roadmap(missing_skills, total_weeks, weekly_hours=10):
             week_skills = ['Review & Practice', 'Interview Prep']
             tasks = [
                 "Review all learned skills",
-                "Build a capstone project combining all skills",
+                "Build a capstone project",
                 "Practice mock interviews",
-                "Solve advanced problems on LeetCode",
                 "Update resume with new skills"
             ]
             milestone = f"Week {week}: Mastery & Interview Preparation"
@@ -360,16 +374,14 @@ def generate_dynamic_roadmap(missing_skills, total_weeks, weekly_hours=10):
             end_idx = min(skill_index + skills_per_week, num_skills)
             week_skills = missing_skills[skill_index:end_idx]
             skill_index = end_idx
-            
             tasks = []
             for skill in week_skills:
                 tasks.extend([
-                    f"📚 Complete a course on {skill.title()} (Goal: {weekly_hours//2} hours)",
-                    f"💻 Practice {skill.title()} with hands-on projects (Goal: {weekly_hours//3} hours)",
-                    f"🏗️ Build a mini-project using {skill.title()} (Goal: {weekly_hours//3} hours)"
+                    f"Complete a course on {skill.title()}",
+                    f"Practice {skill.title()} with hands-on projects",
+                    f"Build a mini-project using {skill.title()}"
                 ])
             tasks = tasks[:4]
-            tasks.append(f"⏰ Total study time this week: {weekly_hours} hours")
             milestone = f"Week {week}: Master {', '.join(week_skills)}"
         
         weekly_plan.append({
@@ -382,49 +394,50 @@ def generate_dynamic_roadmap(missing_skills, total_weeks, weekly_hours=10):
     learning_resources = {}
     for skill in missing_skills[:6]:
         learning_resources[skill] = {
-            'courses': [
-                f"🎓 Udemy: Complete {skill.title()} Bootcamp",
-                f"🎓 Coursera: {skill.title()} Specialization",
-                f"🎓 freeCodeCamp: {skill.title()} Tutorial"
-            ],
-            'practice': [
-                f"💪 LeetCode: {skill.title()} Problems",
-                f"💪 HackerRank: {skill.title()} Challenges",
-                f"💪 Build a real-world project using {skill.title()}"
-            ]
+            'courses': [f"Udemy: {skill.title()} Bootcamp", f"Coursera: {skill.title()} Specialization"],
+            'practice': [f"LeetCode: {skill.title()} Problems", f"Build a project using {skill.title()}"]
         }
-    
-    if total_weeks >= num_skills * 2:
-        confidence_level = "High - You have plenty of time!"
-    elif total_weeks >= num_skills:
-        confidence_level = "Good - Stay consistent with your schedule"
-    else:
-        confidence_level = "Challenging - Consider extending your timeline or increasing weekly hours"
     
     return {
         'total_weeks': total_weeks,
         'recommended_hours_per_week': weekly_hours,
         'weekly_plan': weekly_plan,
         'learning_resources': learning_resources,
-        'study_strategy': f"📅 You have {total_weeks} weeks to prepare. Study {weekly_hours} hours per week to master {num_skills} skill(s).",
+        'study_strategy': f"Study {weekly_hours} hours/week. Master {num_skills} skill(s).",
         'skills_to_master': len(missing_skills),
         'confidence_level': confidence_level
     }
 
 def get_matched_skills_for_analysis(analysis, user_id):
-    """Calculate matched skills for a given analysis"""
     user_skills = get_user_skills(user_id)
     required_skills = get_fallback_requirements(analysis['role'], analysis['company'])
     
     user_skills_normalized = [normalize_skill(s) for s in user_skills]
     required_skills_normalized = [normalize_skill(s) for s in required_skills]
     
-    return [s for s in required_skills_normalized if s in user_skills_normalized]
+    matched = []
+    for req_skill in required_skills_normalized:
+        for user_skill in user_skills_normalized:
+            if req_skill == user_skill or req_skill in user_skill or user_skill in req_skill:
+                matched.append(req_skill)
+                break
+    
+    matched = list(set(matched))
+    return matched
+
+def calculate_readiness_score(matched_skills, lacking_skills):
+    total_skills = len(matched_skills) + len(lacking_skills)
+    if total_skills > 0:
+        score = int((len(matched_skills) / total_skills) * 100)
+    else:
+        score = 0
+    return score
 
 # Initialize database
 init_db()
 
-# Routes
+# ============= ROUTES =============
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -434,9 +447,7 @@ def login():
     if request.method == 'POST':
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '').strip()
-        
         user = verify_user(email, password)
-        
         if user:
             session.clear()
             session['user_id'] = user['id']
@@ -445,7 +456,6 @@ def login():
             return redirect(url_for('dashboard'))
         else:
             return render_template('login.html', error='Invalid email or password')
-    
     return render_template('login.html')
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -454,18 +464,44 @@ def signup():
         name = request.form.get('name', '').strip()
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '').strip()
+        dob = request.form.get('dob', '').strip()
         
         if not name or not email or not password:
             return render_template('signup.html', error='All fields are required')
         
-        user_id = create_user(name, email, password)
+        import re
+        if len(password) < 8:
+            return render_template('signup.html', error='Password must be at least 8 characters long')
+        if not re.search(r'[A-Z]', password):
+            return render_template('signup.html', error='Password must contain at least one uppercase letter')
+        if not re.search(r'[a-z]', password):
+            return render_template('signup.html', error='Password must contain at least one lowercase letter')
+        if not re.search(r'[0-9]', password):
+            return render_template('signup.html', error='Password must contain at least one number')
+        if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+            return render_template('signup.html', error='Password must contain at least one special character')
+        
+        if dob:
+            from datetime import datetime
+            try:
+                birth_date = datetime.strptime(dob, '%Y-%m-%d')
+                today = datetime.now()
+                age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+                if age < 8:
+                    return render_template('signup.html', error='Minimum requirement not satisfied')
+            except:
+                return render_template('signup.html', error='Minimum requirement not satisfied')
+        else:
+            return render_template('signup.html', error='Minimum requirement not satisfied')
+        
+        user_id = create_user(name, email, password, dob)
         
         if user_id:
             session.clear()
             session['user_id'] = user_id
             session['user_name'] = name
             session['user_email'] = email
-            return redirect(url_for('upload_resume'))
+            return redirect(url_for('dashboard'))
         else:
             return render_template('signup.html', error='Email already exists')
     
@@ -479,7 +515,18 @@ def dashboard():
     analyses = get_all_analyses(session['user_id'])
     
     for analysis in analyses:
+        # Get dynamic score from tasks (for dashboard progress bar)
         analysis['dynamic_score'] = get_updated_readiness_score(analysis['id'], session['user_id'])
+        
+        # Also calculate matched skills for display
+        matched_skills = get_matched_skills_for_analysis(analysis, session['user_id'])
+        analysis['matched_skills_count'] = len(matched_skills)
+        
+        # Calculate total skills
+        lacking_skills = analysis.get('lacking_skills', [])
+        if isinstance(lacking_skills, str):
+            lacking_skills = json.loads(lacking_skills)
+        analysis['total_skills'] = len(matched_skills) + len(lacking_skills)
     
     skills = get_user_skills(session['user_id'])
     
@@ -492,35 +539,25 @@ def dashboard():
 def upload_resume():
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    
     if request.method == 'POST':
         if 'resume' not in request.files:
             return render_template('upload.html', error='No file uploaded')
-        
         file = request.files['resume']
         if file.filename == '':
             return render_template('upload.html', error='No file selected')
-        
         if file:
             os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-            
             filename = secure_filename(f"{session['user_id']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{file.filename}")
             filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
             file.save(filepath)
-            
             parser = ResumeParser(filepath)
             skills = parser.extract_skills()
-            
             print(f"Extracted skills: {skills}")
-            
             store_user_skills(session['user_id'], skills)
             update_resume_path(session['user_id'], filepath)
-            
             session['skills_uploaded'] = True
             session['skills'] = skills
-            
             return redirect(url_for('choose_path'))
-    
     return render_template('upload.html')
 
 @app.route('/choose-path')
@@ -539,19 +576,12 @@ def questionnaire():
 def analyze_questionnaire():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
-    
     data = request.json
     answers = data.get('answers', [])
-    
     role_scores = {
-        'Software Engineer': 0,
-        'Frontend Developer': 0,
-        'Backend Developer': 0,
-        'Data Scientist': 0,
-        'DevOps Engineer': 0,
-        'Full Stack Developer': 0
+        'Software Engineer': 0, 'Frontend Developer': 0, 'Backend Developer': 0,
+        'Data Scientist': 0, 'DevOps Engineer': 0, 'Full Stack Developer': 0
     }
-    
     for answer in answers:
         answer_lower = answer.lower()
         if any(word in answer_lower for word in ['website', 'application', 'coding']):
@@ -565,13 +595,10 @@ def analyze_questionnaire():
             role_scores['Frontend Developer'] += 2
         if any(word in answer_lower for word in ['backend', 'api', 'database']):
             role_scores['Backend Developer'] += 2
-    
     suggested_roles = sorted(role_scores.items(), key=lambda x: x[1], reverse=True)[:3]
     suggested_roles = [role for role, score in suggested_roles if score > 0]
-    
     if not suggested_roles:
         suggested_roles = ['Software Engineer', 'Data Analyst', 'Frontend Developer']
-    
     return jsonify({'roles': suggested_roles})
 
 @app.route('/suggested-roles')
@@ -582,7 +609,6 @@ def suggested_roles():
 
 @app.route('/api/ai-analyze', methods=['POST'])
 def ai_powered_analysis():
-    """Enhanced AI-powered skill gap analysis using Groq"""
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
     
@@ -592,21 +618,43 @@ def ai_powered_analysis():
         target_company = data.get('company', 'Google')
         
         user_skills = get_user_skills(session['user_id'])
+        print(f"📋 User skills: {user_skills}")
         
         scraped_skills = scraper.get_job_requirements(target_role, target_company)
+        using_fallback = False
         if scraped_skills and len(scraped_skills) >= 3:
             required_skills = scraped_skills
             source = 'real-time'
         else:
             required_skills = get_fallback_requirements(target_role, target_company)
             source = 'fallback'
+            using_fallback = True
+        
+        print(f"📋 Required skills ({source}): {required_skills}")
         
         user_skills_normalized = [normalize_skill(s) for s in user_skills]
         required_skills_normalized = [normalize_skill(s) for s in required_skills]
         
-        matched = [s for s in required_skills_normalized if s in user_skills_normalized]
-        missing = [s for s in required_skills_normalized if s not in user_skills_normalized]
-        readiness_score = int((len(matched) / len(required_skills)) * 100) if required_skills else 0
+        matched = []
+        missing = []
+        
+        for req_skill in required_skills_normalized:
+            found = False
+            for user_skill in user_skills_normalized:
+                if req_skill == user_skill or req_skill in user_skill or user_skill in req_skill:
+                    matched.append(req_skill)
+                    found = True
+                    break
+            if not found:
+                missing.append(req_skill)
+        
+        matched = list(set(matched))
+        missing = list(set(missing))
+        
+        total_skills = len(matched) + len(missing)
+        readiness_score = int((len(matched) / total_skills) * 100) if total_skills > 0 else 0
+        
+        print(f"📊 Results - Matched: {matched} ({len(matched)}), Missing: {missing} ({len(missing)}), Score: {readiness_score}%")
         
         roadmap = generate_dynamic_roadmap(missing, 12, 10)
         
@@ -621,18 +669,19 @@ def ai_powered_analysis():
             'lacking_skills': missing,
             'analysis_id': analysis_id,
             'source': source,
+            'using_fallback': using_fallback,
+            'fallback_message': 'Using cached job requirements (real-time scrape temporarily unavailable)' if using_fallback else None,
             'ai_enhanced': True
         })
         
     except Exception as e:
-        print(f"Error in AI analysis: {e}")
+        print(f"❌ Error in AI analysis: {e}")
         import traceback
         traceback.print_exc()
         return jsonify({'error': str(e), 'success': False}), 500
 
 @app.route('/api/generate-roadmap', methods=['POST'])
 def generate_roadmap():
-    """Generate roadmap with updated skills and time parameters"""
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
     
@@ -646,19 +695,44 @@ def generate_roadmap():
         matched_skills = data.get('matched_skills', [])
         missing_skills = data.get('missing_skills', [])
         
-        print(f"🎯 Generating roadmap for: {target_role}")
+        print(f"🎯 Generating AI roadmap for: {target_role}")
         print(f"📋 Missing skills: {missing_skills}")
         print(f"⏰ Weeks: {weeks}, Weekly hours: {weekly_hours}")
         
         total_skills = len(matched_skills) + len(missing_skills)
         readiness_score = int((len(matched_skills) / total_skills) * 100) if total_skills > 0 else 0
         
+        # FORCE create learning_resources with correct YouTube URLs
+        learning_resources = {}
+        for skill in missing_skills:
+            # Get the correct YouTube URL from ai_service
+            youtube_url = ai_service.get_youtube_url(skill)
+            video_id = ''
+            if 'youtube.com/watch?v=' in youtube_url:
+                video_id = youtube_url.split('v=')[-1].split('&')[0]
+            elif 'youtu.be/' in youtube_url:
+                video_id = youtube_url.split('youtu.be/')[-1].split('?')[0]
+            
+            learning_resources[skill] = {
+                "courses": [
+                    f"Udemy: Complete {skill.title()} Bootcamp",
+                    f"Coursera: {skill.title()} Specialization"
+                ],
+                "youtube_url": youtube_url,
+                "youtube_video_id": video_id,
+                "practice": [
+                    f"Build a project using {skill.title()}",
+                    f"Complete practice problems on {skill.title()}"
+                ]
+            }
+            print(f"  📺 {skill}: {youtube_url}")
+        
         # Try AI first
         roadmap = None
         ai_used = False
         
         if missing_skills and len(missing_skills) > 0:
-            print("🤖 Attempting AI-powered roadmap generation...")
+            print("🤖 Generating AI-powered roadmap...")
             preparation_days = weeks * 7
             
             ai_roadmap = ai_service.generate_personalized_roadmap(
@@ -668,41 +742,29 @@ def generate_roadmap():
             if ai_roadmap:
                 try:
                     parsed_roadmap = json.loads(ai_roadmap)
-                    
-                    # Validate the roadmap
                     if parsed_roadmap and 'weekly_plan' in parsed_roadmap and len(parsed_roadmap['weekly_plan']) > 0:
                         roadmap = parsed_roadmap
                         ai_used = True
-                        print(f"✅ AI roadmap generated successfully with {len(roadmap['weekly_plan'])} weeks!")
+                        print(f"✅ AI roadmap generated with {len(roadmap['weekly_plan'])} weeks!")
                     else:
                         print("⚠️ AI response invalid - missing weekly_plan")
                         roadmap = None
-                        
                 except json.JSONDecodeError as e:
                     print(f"⚠️ AI JSON parse error: {e}")
                     roadmap = None
             else:
-                print("⚠️ AI returned None, using fallback")
+                print("⚠️ AI returned None")
         
         # Use fallback if AI failed
         if not roadmap:
-            print("📝 Using fallback roadmap generator")
+            print("📝 Using fallback roadmap")
             roadmap = generate_dynamic_roadmap(missing_skills, weeks, weekly_hours)
             ai_used = False
         
-        # Ensure roadmap has all required fields
-        if 'total_weeks' not in roadmap:
-            roadmap['total_weeks'] = weeks
-        if 'recommended_hours_per_week' not in roadmap:
-            roadmap['recommended_hours_per_week'] = weekly_hours
-        if 'skills_to_master' not in roadmap:
-            roadmap['skills_to_master'] = len(missing_skills)
-        if 'learning_resources' not in roadmap:
-            roadmap['learning_resources'] = {}
-        if 'study_strategy' not in roadmap:
-            roadmap['study_strategy'] = f"Study {weekly_hours} hours per week consistently."
+        # FORCE OVERRIDE learning_resources with correct URLs
+        roadmap['learning_resources'] = learning_resources
         
-        # Store the analysis
+        # Store the roadmap in database
         conn = get_db()
         c = conn.cursor()
         c.execute("""UPDATE analysis_results 
@@ -713,14 +775,7 @@ def generate_roadmap():
         conn.commit()
         conn.close()
         
-        # Update user skills
-        current_user_skills = get_user_skills(session['user_id'])
-        for skill in matched_skills:
-            if skill not in [s.lower() for s in current_user_skills]:
-                current_user_skills.append(skill)
-        store_user_skills(session['user_id'], current_user_skills)
-        
-        # Delete old tasks and create new ones
+        # Delete old tasks
         conn = get_db()
         c = conn.cursor()
         c.execute("DELETE FROM progress_tasks WHERE analysis_id = ? AND user_id = ?", 
@@ -728,7 +783,20 @@ def generate_roadmap():
         conn.commit()
         conn.close()
         
-        create_tasks_for_analysis(session['user_id'], analysis_id, missing_skills)
+        # Create new tasks from weekly plan
+        for week in roadmap.get('weekly_plan', []):
+            for skill in week.get('skills', []):
+                for task in week.get('tasks', [])[:4]:
+                    conn = get_db()
+                    c = conn.cursor()
+                    c.execute("""INSERT INTO progress_tasks 
+                                 (user_id, analysis_id, skill, task, completed) 
+                                 VALUES (?, ?, ?, ?, 0)""",
+                              (session['user_id'], analysis_id, skill, task))
+                    conn.commit()
+                    conn.close()
+        
+        print(f"✅ Roadmap saved with {len(learning_resources)} skills and YouTube URLs")
         
         return jsonify({
             'success': True,
@@ -742,6 +810,7 @@ def generate_roadmap():
         import traceback
         traceback.print_exc()
         return jsonify({'error': str(e), 'success': False}), 500
+
 @app.route('/results')
 def results():
     if 'user_id' not in session:
@@ -751,7 +820,12 @@ def results():
     if not analysis:
         return redirect(url_for('choose_path'))
     
-    analysis['matched_skills'] = get_matched_skills_for_analysis(analysis, session['user_id'])
+    matched_skills = get_matched_skills_for_analysis(analysis, session['user_id'])
+    lacking_skills = analysis['lacking_skills']
+    readiness_score = calculate_readiness_score(matched_skills, lacking_skills)
+    
+    analysis['matched_skills'] = matched_skills
+    analysis['readiness_score'] = readiness_score
     
     return render_template('results.html', analysis=analysis)
 
@@ -763,7 +837,12 @@ def results_by_id(analysis_id):
     if not analysis:
         return redirect(url_for('dashboard'))
     
-    analysis['matched_skills'] = get_matched_skills_for_analysis(analysis, session['user_id'])
+    matched_skills = get_matched_skills_for_analysis(analysis, session['user_id'])
+    lacking_skills = analysis['lacking_skills']
+    readiness_score = calculate_readiness_score(matched_skills, lacking_skills)
+    
+    analysis['matched_skills'] = matched_skills
+    analysis['readiness_score'] = readiness_score
     
     return render_template('results.html', analysis=analysis)
 
@@ -776,16 +855,8 @@ def roadmap():
     if not analysis:
         return redirect(url_for('choose_path'))
     
-    # Check if roadmap has AI-generated structure (more detailed tasks)
-    if 'weekly_plan' in analysis['roadmap'] and analysis['roadmap']['weekly_plan']:
-        first_week = analysis['roadmap']['weekly_plan'][0]
-        # AI-generated tasks are usually longer and more detailed
-        if len(first_week.get('tasks', [])) > 3 and any('hours' in task for task in first_week.get('tasks', [])):
-            session['ai_generated'] = True
-        else:
-            session['ai_generated'] = False
-    
     return render_template('roadmap.html', analysis=analysis)
+
 @app.route('/tracking/<int:analysis_id>')
 def tracking(analysis_id):
     if 'user_id' not in session:
@@ -794,8 +865,19 @@ def tracking(analysis_id):
     if not analysis:
         return redirect(url_for('dashboard'))
     tasks = get_tasks_for_analysis(analysis_id, session['user_id'])
+    
+    # Debug: Print YouTube URLs
+    print("\n" + "="*50)
+    print("TRACKING PAGE - YouTube URLs Debug:")
+    if 'roadmap' in analysis and 'learning_resources' in analysis['roadmap']:
+        for skill, resources in analysis['roadmap']['learning_resources'].items():
+            youtube_url = resources.get('youtube_url', 'NOT FOUND')
+            print(f"  {skill}: {youtube_url}")
+    else:
+        print("  No learning_resources found in roadmap")
+    print("="*50 + "\n")
+    
     return render_template('tracking.html', analysis=analysis, tasks=tasks)
-
 @app.route('/update_task', methods=['POST'])
 def update_task():
     if 'user_id' not in session:
@@ -806,6 +888,69 @@ def update_task():
     update_task_status(task_id, completed)
     return jsonify({'success': True})
 
+@app.route('/api/update-video-progress', methods=['POST'])
+def update_video_progress():
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    data = request.json
+    skill = data.get('skill')
+    progress = data.get('progress')
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("""INSERT INTO video_progress (user_id, skill, progress) 
+                 VALUES (?, ?, ?)
+                 ON CONFLICT(user_id, skill) 
+                 DO UPDATE SET progress = ?, updated_at = CURRENT_TIMESTAMP""",
+              (session['user_id'], skill, progress, progress))
+    conn.commit()
+    conn.close()
+    
+    return jsonify({'success': True})
+
+@app.route('/api/get-video-progress', methods=['GET'])
+def get_video_progress():
+    """Get video progress for a skill"""
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    skill = request.args.get('skill', '')
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT progress FROM video_progress WHERE user_id = ? AND skill = ?", 
+              (session['user_id'], skill))
+    result = c.fetchone()
+    conn.close()
+    
+    return jsonify({'progress': result['progress'] if result else 0})
+
+@app.route('/watch-video')
+def watch_video():
+    """Embedded YouTube video player with progress tracking"""
+    if 'user_id' not in session:
+        return redirect(url_for('login'))
+    
+    skill = request.args.get('skill', '')
+    video_id = request.args.get('video_id', '')
+    title = request.args.get('title', skill + ' Tutorial')
+    
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT progress FROM video_progress WHERE user_id = ? AND skill = ?", 
+              (session['user_id'], skill))
+    result = c.fetchone()
+    conn.close()
+    
+    progress = result['progress'] if result else 0
+    
+    return render_template('video_tracker.html', 
+                         video_id=video_id, 
+                         skill_name=skill, 
+                         skill_title=title,
+                         progress=progress)
+
 @app.route('/logout')
 def logout():
     session.clear()
@@ -815,7 +960,6 @@ def logout():
 def manage_skills():
     if 'user_id' not in session:
         return redirect(url_for('login'))
-    
     skills = get_user_skills(session['user_id'])
     return render_template('manage_skills.html', skills=skills)
 
@@ -823,7 +967,6 @@ def manage_skills():
 def api_get_skills():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
-    
     skills = get_user_skills(session['user_id'])
     return jsonify({'skills': skills})
 
@@ -831,15 +974,11 @@ def api_get_skills():
 def api_add_skill():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
-    
     data = request.json
     new_skill = data.get('skill', '').strip().lower()
-    
     if not new_skill:
         return jsonify({'error': 'Skill name required'}), 400
-    
     current_skills = get_user_skills(session['user_id'])
-    
     if new_skill not in [s.lower() for s in current_skills]:
         current_skills.append(new_skill)
         store_user_skills(session['user_id'], current_skills)
@@ -851,38 +990,45 @@ def api_add_skill():
 def api_remove_skill():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
-    
     data = request.json
     skill_to_remove = data.get('skill', '').strip().lower()
-    
     if not skill_to_remove:
         return jsonify({'error': 'Skill name required'}), 400
-    
     current_skills = get_user_skills(session['user_id'])
     updated_skills = [s for s in current_skills if s.lower() != skill_to_remove]
-    
     if len(updated_skills) != len(current_skills):
         store_user_skills(session['user_id'], updated_skills)
         return jsonify({'success': True, 'skills': updated_skills})
     else:
         return jsonify({'error': 'Skill not found'}), 404
 
-@app.route('/test-ai-roadmap', methods=['GET'])
-def test_ai_roadmap():
-    """Test AI roadmap generation"""
+@app.route('/api/delete-analysis/<int:analysis_id>', methods=['DELETE'])
+def delete_analysis(analysis_id):
+    """Delete a specific analysis and its related tasks"""
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
     
-    test_skills = ['Docker', 'Kubernetes', 'AWS']
-    result = ai_service.generate_personalized_roadmap(
-        test_skills, "DevOps Engineer", 84, 10
-    )
-    
-    return jsonify({
-        'raw_response': result,
-        'parsed': json.loads(result) if result else None,
-        'api_key_set': bool(os.environ.get("GROQ_API_KEY"))
-    })
+    try:
+        conn = get_db()
+        c = conn.cursor()
+        
+        c.execute("DELETE FROM progress_tasks WHERE analysis_id = ? AND user_id = ?", 
+                  (analysis_id, session['user_id']))
+        c.execute("DELETE FROM analysis_results WHERE id = ? AND user_id = ?", 
+                  (analysis_id, session['user_id']))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({'success': True, 'message': 'Analysis deleted successfully'})
+        
+    except Exception as e:
+        print(f"Error deleting analysis: {e}")
+        return jsonify({'error': str(e), 'success': False}), 500
+
+@app.route('/test-api', methods=['GET'])
+def test_api():
+    return jsonify({'status': 'ok', 'message': 'API is working'})
 
 if __name__ == '__main__':
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)

@@ -10,22 +10,23 @@
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
             padding: 50px 0;
         }
         
         .question-card {
-            background: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(20px);
+            background: white;
             border-radius: 30px;
             padding: 40px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
             margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
         
         .progress-bar-custom {
             height: 8px;
-            background: rgba(255,255,255,0.1);
+            background: #e2e8f0;
             border-radius: 10px;
             overflow: hidden;
             margin-bottom: 30px;
@@ -33,30 +34,33 @@
         
         .progress-fill {
             height: 100%;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             transition: width 0.3s ease;
         }
         
         .option-label {
             display: block;
             padding: 15px 20px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s ease;
-            color: white;
+            color: #1e293b;
             margin-bottom: 10px;
+            font-weight: 500;
         }
         
         .option-label:hover {
-            background: rgba(168,85,247,0.2);
-            border-color: #a855f7;
+            background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+            border-color: #667eea;
+            transform: translateX(5px);
         }
         
         input[type="radio"]:checked + .option-label {
-            background: linear-gradient(135deg, rgba(99,102,241,0.3), rgba(168,85,247,0.3));
-            border-color: #a855f7;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: #667eea;
+            color: white;
         }
         
         input[type="radio"] {
@@ -64,24 +68,44 @@
         }
         
         .btn-next {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
             padding: 14px;
             border-radius: 50px;
             font-weight: 600;
             border: none;
             width: 100%;
+            transition: all 0.3s ease;
         }
         
-        h2, h3 {
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.3);
+        }
+        
+        .btn-next:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        h2 {
             color: white;
+            font-weight: 700;
+        }
+        
+        .text-white-50 {
+            color: rgba(255,255,255,0.8) !important;
         }
         
         .question-text {
             font-size: 1.3rem;
-            font-weight: 500;
+            font-weight: 600;
             margin-bottom: 25px;
-            color: white;
+            color: #1e293b;
+        }
+        
+        .container {
+            max-width: 800px;
         }
     </style>
 </head>
@@ -112,37 +136,37 @@
             {
                 text: "What type of work do you enjoy most?",
                 options: [
-                    "Building websites and applications",
-                    "Working with data and analytics",
-                    "Managing infrastructure and cloud systems",
-                    "Designing user experiences and interfaces"
+                    "💻 Building websites and applications",
+                    "📊 Working with data and analytics",
+                    "☁️ Managing infrastructure and cloud systems",
+                    "🎨 Designing user experiences and interfaces"
                 ]
             },
             {
                 text: "How do you prefer to solve problems?",
                 options: [
-                    "Writing code and algorithms",
-                    "Analyzing data patterns",
-                    "Building scalable systems",
-                    "Collaborating with teams"
+                    "✏️ Writing code and algorithms",
+                    "📈 Analyzing data patterns",
+                    "🏗️ Building scalable systems",
+                    "👥 Collaborating with teams"
                 ]
             },
             {
                 text: "Which subject interests you the most?",
                 options: [
-                    "Programming and Development",
-                    "Mathematics and Statistics",
-                    "Cloud Computing and DevOps",
-                    "Product Strategy"
+                    "💻 Programming and Development",
+                    "📐 Mathematics and Statistics",
+                    "🚀 Cloud Computing and DevOps",
+                    "📋 Product Strategy"
                 ]
             },
             {
                 text: "What's your ideal work environment?",
                 options: [
-                    "Deep focus on coding",
-                    "Data-driven decision making",
-                    "System architecture and optimization",
-                    "Cross-functional collaboration"
+                    "🎯 Deep focus on coding",
+                    "📊 Data-driven decision making",
+                    "⚙️ System architecture and optimization",
+                    "🤝 Cross-functional collaboration"
                 ]
             }
         ];
@@ -201,7 +225,7 @@
         
         async function submitQuestionnaire() {
             const btn = document.getElementById('nextBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Analyzing...';
             btn.disabled = true;
             
             try {

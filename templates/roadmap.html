@@ -10,65 +10,60 @@
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
+            background: #f5f7fa;
             padding: 50px 0;
-            color: white;
+            color: #1e293b;
         }
         
         .roadmap-header {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, #667eea, #764ba2);
             border-radius: 30px;
             padding: 40px;
             margin-bottom: 40px;
-            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
         }
         
-        .ai-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-left: 10px;
+        .roadmap-header h1, .roadmap-header p {
+            color: white;
         }
         
         .week-card {
-            background: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(20px);
+            background: white;
             border-radius: 20px;
             padding: 25px;
             margin-bottom: 20px;
-            border-left: 4px solid #a855f7;
+            border-left: 4px solid #667eea;
             transition: all 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .week-card:hover {
             transform: translateX(10px);
-            background: rgba(30, 30, 40, 0.95);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
         
         .week-number {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #a855f7;
+            color: #667eea;
             margin-bottom: 15px;
         }
         
         .skill-tag {
             display: inline-block;
-            background: rgba(168,85,247,0.2);
-            border: 1px solid #a855f7;
+            background: rgba(102,126,234,0.1);
+            border: 1px solid rgba(102,126,234,0.3);
             padding: 5px 12px;
             border-radius: 20px;
             font-size: 0.85rem;
             margin-right: 10px;
             margin-bottom: 10px;
+            color: #667eea;
         }
         
         .task-item {
             padding: 8px 0;
-            color: rgba(255,255,255,0.8);
+            color: #475569;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -80,35 +75,95 @@
         }
         
         .stat-card {
-            background: rgba(255,255,255,0.05);
+            background: white;
             border-radius: 15px;
             padding: 20px;
             text-align: center;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .stat-number {
             font-size: 2rem;
             font-weight: 700;
-            color: #a855f7;
+            color: #667eea;
+        }
+        
+        .stat-card .text-muted {
+            color: #64748b !important;
         }
         
         .resource-link {
-            display: inline-block;
-            background: rgba(255,255,255,0.05);
-            padding: 8px 16px;
+            display: block;
+            background: #f8fafc;
+            padding: 10px 16px;
             border-radius: 10px;
-            margin: 5px;
+            margin: 5px 0;
             text-decoration: none;
-            color: white;
+            color: #1e293b;
             font-size: 0.9rem;
             transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
         }
         
         .resource-link:hover {
-            background: #a855f7;
+            background: #667eea;
             color: white;
             transform: translateY(-2px);
+        }
+        
+        .strategy-card {
+            background: rgba(102,126,234,0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid rgba(102,126,234,0.2);
+            color: #1e293b;
+        }
+        
+        .milestone-badge {
+            display: inline-block;
+            background: rgba(16,185,129,0.1);
+            border: 1px solid #10b981;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-top: 10px;
+            color: #10b981;
+        }
+        
+        .default-resources {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .text-muted {
+            color: #64748b !important;
+        }
+        
+        .resource-section {
+            margin-top: 15px;
+        }
+        
+        .resource-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .ai-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 10px;
+            vertical-align: middle;
         }
         
         .btn-back {
@@ -125,52 +180,6 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 20px rgba(99,102,241,0.4);
             color: white;
-        }
-        
-        .strategy-card {
-            background: rgba(168,85,247,0.1);
-            border-radius: 15px;
-            padding: 15px;
-            margin-top: 20px;
-            border: 1px solid rgba(168,85,247,0.3);
-        }
-        
-        .milestone-badge {
-            display: inline-block;
-            background: rgba(16,185,129,0.2);
-            border: 1px solid #10b981;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            margin-top: 10px;
-        }
-        
-        .ai-header {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 10px;
-            font-weight: 600;
-            display: inline-block;
-            margin-left: 10px;
-            vertical-align: middle;
-        }
-        
-        .resource-section {
-            margin-top: 15px;
-        }
-        
-        .resource-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #a855f7;
-            margin-bottom: 8px;
-        }
-        
-        .default-resources {
-            background: rgba(168,85,247,0.05);
-            border-radius: 15px;
-            padding: 20px;
         }
     </style>
 </head>
@@ -265,30 +274,44 @@
                     <h5><i class="fas fa-book me-2" style="color: #a855f7;"></i>{{ skill|title }}</h5>
                     
                     {% if resources.courses %}
-                    <div class="resource-section">
-                        <div class="resource-title"><i class="fas fa-video me-1"></i>📚 Recommended Courses</div>
-                        <div>
-                            {% for course in resources.courses %}
-                                <div class="resource-link" style="display: block; margin: 5px 0;">
-                                    <i class="fas fa-play-circle me-2"></i>{{ course }}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    {% if resources.practice %}
-                    <div class="resource-section">
-                        <div class="resource-title"><i class="fas fa-code me-1"></i>💪 Practice Resources</div>
-                        <div>
-                            {% for practice in resources.practice %}
-                                <div class="resource-link" style="display: block; margin: 5px 0;">
-                                    <i class="fas fa-laptop-code me-2"></i>{{ practice }}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    {% endif %}
+<div class="resource-section mt-3">
+    <div class="resource-title"><i class="fas fa-graduation-cap me-1"></i>📚 Recommended Courses</div>
+    {% for course in resources.courses %}
+    <a href="#" class="resource-link" 
+       onclick="openCourseLink('{{ course }}', '{{ skill }}'); return false;">
+        {% if course.lower().find('udemy') != -1 %}
+            <i class="fab fa-udemy me-2" style="color: #a435f0;"></i>
+        {% elif course.lower().find('coursera') != -1 %}
+            <i class="fas fa-university me-2" style="color: #0056d2;"></i>
+        {% else %}
+            <i class="fas fa-external-link-alt me-2"></i>
+        {% endif %}
+        {{ course }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if resources.practice %}
+<div class="resource-section mt-3">
+    <div class="resource-title"><i class="fas fa-code me-1"></i>💪 Practice Resources</div>
+    {% for practice in resources.practice %}
+    <a href="#" class="resource-link" 
+       onclick="openPracticeLink('{{ practice }}', '{{ skill }}'); return false;">
+        {% if practice.lower().find('leetcode') != -1 %}
+            <i class="fab fa-leetcode me-2" style="color: #f89f1b;"></i>
+        {% elif practice.lower().find('hackerrank') != -1 %}
+            <i class="fab fa-hackerrank me-2" style="color: #2ec866;"></i>
+        {% elif practice.lower().find('github') != -1 %}
+            <i class="fab fa-github me-2"></i>
+        {% else %}
+            <i class="fas fa-laptop-code me-2"></i>
+        {% endif %}
+        {{ practice }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
                 </div>
             </div>
             {% endfor %}
@@ -330,5 +353,80 @@
             </a>
         </div>
     </div>
+    
+<script>
+    function openCourseLink(courseName, skill) {
+        let url = '';
+        const lowerCourse = courseName.toLowerCase();
+        const searchSkill = encodeURIComponent(skill);
+        
+        // Open the correct platform based on course name
+        if (lowerCourse.includes('udemy')) {
+            // Open Udemy search for the skill
+            url = `https://www.udemy.com/courses/search/?q=${searchSkill}`;
+        }
+        else if (lowerCourse.includes('coursera')) {
+            // Open Coursera search for the skill
+            url = `https://www.coursera.org/courses?query=${searchSkill}`;
+        }
+        else if (lowerCourse.includes('pluralsight')) {
+            // Open Pluralsight search
+            url = `https://www.pluralsight.com/search?q=${searchSkill}`;
+        }
+        else if (lowerCourse.includes('edx')) {
+            // Open edX search
+            url = `https://www.edx.org/search?q=${searchSkill}`;
+        }
+        else if (lowerCourse.includes('youtube') || lowerCourse.includes('watch')) {
+            // Open YouTube search
+            url = `https://www.youtube.com/results?search_query=${searchSkill}+tutorial`;
+        }
+        else {
+            // Default to Google search for the specific course
+            url = `https://www.google.com/search?q=${encodeURIComponent(courseName)}`;
+        }
+        
+        window.open(url, '_blank');
+    }
+    
+    function openPracticeLink(practiceName, skill) {
+        let url = '';
+        const searchSkill = encodeURIComponent(skill);
+        const lowerPractice = practiceName.toLowerCase();
+        
+        if (lowerPractice.includes('leetcode')) {
+            // Open LeetCode problems for the skill
+            url = `https://leetcode.com/problemset/all/?search=${searchSkill}`;
+        }
+        else if (lowerPractice.includes('hackerrank')) {
+            // Open HackerRank
+            url = `https://www.hackerrank.com/domains?search=${searchSkill}`;
+        }
+        else if (lowerPractice.includes('github')) {
+            // Open GitHub search for projects
+            url = `https://github.com/search?q=${searchSkill}+project`;
+        }
+        else if (lowerPractice.includes('build') || lowerPractice.includes('project')) {
+            // Open Google search for project ideas
+            url = `https://www.google.com/search?q=${searchSkill}+project+ideas`;
+        }
+        else {
+            // Default to Google search
+            url = `https://www.google.com/search?q=${encodeURIComponent(practiceName)}+${searchSkill}`;
+        }
+        
+        window.open(url, '_blank');
+    }
+    
+    // YouTube video opener for tracking page compatibility
+    function openYouTubeVideo(skill, url) {
+        if (url && url.includes('youtube.com/watch')) {
+            window.open(url, '_blank');
+        } else {
+            const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(skill)}+tutorial+for+beginners`;
+            window.open(searchUrl, '_blank');
+        }
+    }
+</script>
 </body>
 </html>

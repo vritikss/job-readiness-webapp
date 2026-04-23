@@ -10,19 +10,19 @@
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
-            color: white;
+            background: #f5f7fa;
+            color: #1e293b;
         }
         
         .sidebar {
-            background: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(10px);
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
             min-height: 100vh;
-            border-right: 1px solid rgba(255,255,255,0.1);
+            border-right: 1px solid #e2e8f0;
         }
         
         .sidebar .nav-link {
-            color: rgba(255,255,255,0.7);
+            color: #64748b;
             padding: 12px 20px;
             margin: 5px 0;
             border-radius: 10px;
@@ -30,7 +30,7 @@
         }
         
         .sidebar .nav-link:hover, .sidebar .nav-link.active {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
         }
         
@@ -39,90 +39,99 @@
         }
         
         .welcome-card {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, #667eea, #764ba2);
             border-radius: 20px;
             padding: 30px;
             margin-bottom: 30px;
-            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
         }
         
         .stat-card {
-            background: rgba(255,255,255,0.05);
+            background: white;
             border-radius: 15px;
             padding: 20px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
             transition: transform 0.3s;
             height: 100%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .stat-card:hover {
             transform: translateY(-5px);
-            background: rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
         }
         
         .quick-action {
-            background: rgba(255,255,255,0.05);
+            background: white;
             border-radius: 15px;
             padding: 25px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
             height: 100%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .quick-action:hover {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, #667eea, #764ba2);
             transform: translateY(-5px);
+            color: white;
+        }
+        
+        .quick-action:hover i, .quick-action:hover h6, .quick-action:hover small {
+            color: white;
         }
         
         .quick-action i {
             font-size: 2.5rem;
-            color: #a855f7;
+            color: #667eea;
             margin-bottom: 15px;
-        }
-        
-        .quick-action h6 {
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-        
-        .quick-action small {
-            color: rgba(255,255,255,0.5);
         }
         
         .progress {
             height: 25px;
             border-radius: 12px;
-            background: rgba(255,255,255,0.1);
+            background: #e2e8f0;
         }
         
         .progress-bar {
             border-radius: 12px;
-            background: linear-gradient(90deg, #6366f1, #a855f7);
-            transition: width 0.3s ease;
+            background: linear-gradient(90deg, #667eea, #764ba2);
         }
         
         .table {
-            color: white;
+            color: #1e293b;
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
-        .table-dark {
-            background: rgba(20,20,20,0.95);
+        .table thead th {
+            background: #f8fafc;
+            color: #1e293b;
+            border-bottom: 2px solid #e2e8f0;
+            font-weight: 600;
         }
         
-        .table-hover tbody tr:hover {
-            background: rgba(168,85,247,0.1);
+        .table tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.2s;
+        }
+        
+        .table tbody tr:hover {
+            background: #f1f5f9;
         }
         
         .btn-outline-primary {
-            border-color: #a855f7;
-            color: #a855f7;
+            border-color: #667eea;
+            color: #667eea;
         }
         
         .btn-outline-primary:hover {
-            background: #a855f7;
-            border-color: #a855f7;
+            background: #667eea;
+            border-color: #667eea;
             color: white;
         }
         
@@ -137,6 +146,17 @@
             color: white;
         }
         
+        .btn-outline-danger {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        
+        .btn-outline-danger:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+        
         .score-updated {
             font-size: 0.75rem;
             color: #10b981;
@@ -145,9 +165,41 @@
         
         .original-score {
             font-size: 0.7rem;
-            color: rgba(255,255,255,0.4);
+            color: #94a3b8;
             text-decoration: line-through;
             margin-right: 5px;
+        }
+        
+        .alert-info {
+            background: #e0f2fe;
+            border: 1px solid #38bdf8;
+            color: #0369a1;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        #toastContainer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast-message {
+            animation: slideIn 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .matched-badge {
+            background: #10b981;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-left: 8px;
         }
     </style>
 </head>
@@ -159,7 +211,7 @@
                 <div class="sidebar p-3">
                     <div class="text-center mb-4">
                         <i class="fas fa-brain fa-3x mb-2" style="color: #a855f7;"></i>
-                        <h5>SkillGap AI</h5>
+                        <h5>GetSetHire</h5>
                         <p class="small text-muted">Welcome, {{ user }}!</p>
                     </div>
                     <nav class="nav flex-column">
@@ -252,11 +304,12 @@
                 <!-- Your Career Tracks -->
                 <h5 class="mb-3">Your Career Tracks</h5>
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>Role</th>
                                 <th>Company</th>
+                                <th>Progress</th>
                                 <th>Score</th>
                                 <th>Date</th>
                                 <th>Actions</th>
@@ -265,19 +318,24 @@
                         <tbody>
                             {% for analysis in analyses %}
                             <tr>
-                                <td>{{ analysis.role }}</td>
+                                <td>{{ analysis.role }} 
+                                    {% if analysis.matched_skills_count and analysis.matched_skills_count > 0 %}
+                                        <span class="matched-badge">{{ analysis.matched_skills_count }} matched</span>
+                                    {% endif %}
+                                 </td>
                                 <td>{{ analysis.company }}</td>
+                                <td>
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: {{ analysis.dynamic_score }}%;">
+                                            {{ analysis.dynamic_score }}%
+                                        </div>
+                                    </div>
+                                 </td>
                                 <td>
                                     {% set dynamic_score = analysis.dynamic_score %}
                                     {% set original_score = analysis.readiness_score %}
                                     <div class="d-flex align-items-center">
-                                        <div class="flex-grow-1">
-                                            <div class="progress">
-                                                <div class="progress-bar" style="width: {{ dynamic_score }}%;">
-                                                    {{ dynamic_score }}%
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <span class="fw-bold">{{ dynamic_score }}%</span>
                                         {% if dynamic_score > original_score %}
                                             <span class="score-updated ms-2" title="Score improved by {{ dynamic_score - original_score }}% from completing tasks">
                                                 <i class="fas fa-arrow-up"></i> +{{ dynamic_score - original_score }}%
@@ -288,29 +346,82 @@
                                         <small class="original-score">Original: {{ original_score }}%</small>
                                     {% endif %}
                                  </td>
-                                 <td>{{ analysis.created_at[:10] }}</td>
-                                 <td>
+                                <td>{{ analysis.created_at[:10] }}</td>
+                                <td>
                                     <a href="/results/{{ analysis.id }}" class="btn btn-sm btn-outline-primary me-1">View</a>
-                                    <a href="/tracking/{{ analysis.id }}" class="btn btn-sm btn-outline-success">Track</a>
+                                    <a href="/tracking/{{ analysis.id }}" class="btn btn-sm btn-outline-success me-1">Track</a>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteAnalysis({{ analysis.id }})">
+                                        <i class="fas fa-trash-alt"></i> Delete
+                                    </button>
                                  </td>
                              </tr>
                             {% else %}
-                            <tr>
-                                <td colspan="5" class="text-center text-muted">No analyses yet. Go to <a href="/choose-path" style="color: #a855f7;">Skill Analysis</a> to create your first track.</td>
-                            </tr>
+                             <tr>
+                                <td colspan="6" class="text-center text-muted">No analyses yet. Go to <a href="/choose-path" style="color: #667eea;">Skill Analysis</a> to create your first track.</td>
+                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
                 
                 <!-- Progress Tip -->
-                <div class="alert alert-info mt-4" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa;">
+                <div class="alert alert-info mt-4">
                     <i class="fas fa-lightbulb me-2"></i>
                     <strong>Pro Tip:</strong> Complete tasks in your tracking page to improve your readiness score in real-time!
                 </div>
             </div>
         </div>
     </div>
+    
+    <div id="toastContainer"></div>
+    
+    <script>
+        async function deleteAnalysis(analysisId) {
+            if (!confirm('Are you sure you want to delete this career track? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/delete-analysis/${analysisId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Career track deleted successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showToast('Error deleting career track: ' + data.error, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error deleting career track. Please try again.', 'danger');
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type} alert-dismissible fade show toast-message`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

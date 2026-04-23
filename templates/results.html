@@ -10,32 +10,32 @@
     <style>
         body {
             font-family: 'Space Grotesk', sans-serif;
-            background: #0a0a0a;
+            background: #f5f7fa;
             padding: 50px 0;
-            color: white;
+            color: #1e293b;
         }
         
         .result-card {
-            background: rgba(20, 20, 20, 0.95);
-            backdrop-filter: blur(20px);
+            background: white;
             border-radius: 30px;
             padding: 40px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid #e2e8f0;
             margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
         .score-card {
-            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(168,85,247,0.2));
+            background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
             border-radius: 20px;
             padding: 30px;
             text-align: center;
-            border: 1px solid rgba(168,85,247,0.3);
+            border: 1px solid rgba(102,126,234,0.2);
         }
         
         .score-number {
             font-size: 4rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -43,14 +43,14 @@
         }
         
         .score-label {
-            color: rgba(255,255,255,0.6);
+            color: #64748b;
             margin-top: 10px;
             font-size: 1rem;
         }
         
         .progress-bar-container {
             margin-top: 20px;
-            background: rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.1);
             border-radius: 10px;
             height: 8px;
             overflow: hidden;
@@ -58,48 +58,73 @@
         
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #6366f1, #a855f7);
+            background: linear-gradient(90deg, #667eea, #764ba2);
             border-radius: 10px;
             transition: width 0.5s ease;
         }
         
-        .skill-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
+        .stat-box {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-number-small {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        hr {
+            border-color: #e2e8f0;
+        }
+        
+        .btn-outline-light {
+            border-color: #cbd5e1;
+            color: #1e293b;
+            background: transparent;
+        }
+        
+        .btn-outline-light:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+        
+        .config-card {
+            background: white;
             border-radius: 20px;
-            margin: 5px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         
-        .skill-badge.matched {
-            background: rgba(16,185,129,0.2);
-            border: 1px solid #10b981;
-            color: #10b981;
+        .form-control-custom {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 10px 15px;
         }
         
-        .skill-badge.matched:hover {
-            background: rgba(16,185,129,0.4);
-            transform: scale(1.02);
+        .form-control-custom:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(102,126,234,0.2);
         }
         
-        .skill-badge.missing {
-            background: rgba(239,68,68,0.2);
-            border: 1px solid #ef4444;
-            color: #ef4444;
+        label {
+            color: #475569;
         }
         
-        .skill-badge.missing:hover {
-            background: rgba(239,68,68,0.4);
-            transform: scale(1.02);
+        .text-muted {
+            color: #64748b !important;
         }
         
-        .skill-badge i {
-            font-size: 12px;
+        .text-white-50 {
+            color: #64748b !important;
         }
         
         .btn-roadmap {
@@ -120,81 +145,90 @@
             color: white;
         }
         
-        .btn-outline-light {
-            border-color: rgba(255,255,255,0.3);
-            color: white;
-            padding: 14px 30px;
+        /* Modern Skill Chips */
+        .skill-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
             border-radius: 50px;
-            transition: all 0.3s;
-            background: transparent;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            gap: 8px;
+            border: none;
         }
         
-        .btn-outline-light:hover {
-            background: rgba(255,255,255,0.1);
-            border-color: white;
+        .matched-skill {
+            background: linear-gradient(135deg, #10b981, #059669);
             color: white;
+            box-shadow: 0 2px 5px rgba(16,185,129,0.2);
         }
         
-        .stat-box {
-            background: rgba(255,255,255,0.05);
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
+        .matched-skill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16,185,129,0.3);
+            background: linear-gradient(135deg, #059669, #047857);
         }
         
-        .stat-number-small {
-            font-size: 2rem;
-            font-weight: 700;
-            color: #a855f7;
+        .missing-skill {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 2px 5px rgba(239,68,68,0.2);
         }
         
-        hr {
-            border-color: rgba(255,255,255,0.1);
+        .missing-skill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239,68,68,0.3);
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+        }
+        
+        .skill-chip .chip-icon {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            transition: transform 0.3s ease;
+        }
+        
+        .skill-chip:hover .chip-icon {
+            transform: translateX(3px);
+        }
+        
+        .missing-skill:hover .chip-icon {
+            transform: translateX(-3px);
+        }
+        
+        /* Card styling */
+        .card {
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        }
+        
+        .card-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .badge.rounded-pill {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            vertical-align: middle;
         }
         
         .ai-badge {
-            display: inline-block;
             background: linear-gradient(135deg, #6366f1, #a855f7);
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
             margin-left: 10px;
-        }
-        
-        .config-card {
-            background: rgba(255,255,255,0.05);
-            border-radius: 20px;
-            padding: 25px;
-            margin-top: 20px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .form-control-custom {
-            background: #1a1a2e;
-            border: 1px solid rgba(168,85,247,0.3);
             color: white;
-            border-radius: 12px;
-            padding: 10px 15px;
-        }
-        
-        .form-control-custom:focus {
-            background: #1a1a2e;
-            border-color: #a855f7;
-            color: white;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(168,85,247,0.2);
-        }
-        
-        .move-icon {
-            cursor: pointer;
-            margin-left: 5px;
-            font-size: 12px;
-            opacity: 0.7;
-        }
-        
-        .move-icon:hover {
-            opacity: 1;
+            display: inline-block;
         }
     </style>
 </head>
@@ -226,11 +260,11 @@
                                 </div>
                                 <div class="mt-3" id="scoreMessage">
                                     {% if analysis.readiness_score >= 70 %}
-                                        <span class="badge bg-success">Excellent! You're well prepared!</span>
+                                        <span class="badge bg-success rounded-pill px-3 py-2">Excellent! You're well prepared!</span>
                                     {% elif analysis.readiness_score >= 40 %}
-                                        <span class="badge bg-warning text-dark">Good progress! Keep going!</span>
+                                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">Good progress! Keep going!</span>
                                     {% else %}
-                                        <span class="badge bg-danger">You have some work to do!</span>
+                                        <span class="badge bg-danger rounded-pill px-3 py-2">You have some work to do!</span>
                                     {% endif %}
                                 </div>
                             </div>
@@ -256,38 +290,59 @@
                     
                     <hr class="my-4">
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3 mb-md-0">
-                            <h5><i class="fas fa-check-circle me-2" style="color: #10b981;"></i>Your Matched Skills <small class="text-muted">(Click to move to missing)</small></h5>
-                            <div class="mt-3" id="matchedSkillsContainer">
-                                {% if analysis.matched_skills and analysis.matched_skills|length > 0 %}
-                                    {% for skill in analysis.matched_skills %}
-                                        <span class="skill-badge matched" onclick="moveSkill('{{ skill }}', 'matched', 'missing')">
-                                            <i class="fas fa-check"></i>{{ skill }}
-                                            <i class="fas fa-arrow-right move-icon"></i>
-                                        </span>
-                                    {% endfor %}
-                                {% else %}
-                                    <p class="text-muted"><i class="fas fa-info-circle me-1"></i>No matched skills yet.</p>
-                                {% endif %}
+                    <!-- Modern Skills Section -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-success mb-3">
+                                        <i class="fas fa-check-circle me-2"></i>Your Matched Skills
+                                        <span class="badge bg-success ms-2 rounded-pill">{{ analysis.matched_skills|length }}</span>
+                                    </h5>
+                                    <div class="d-flex flex-wrap gap-2" id="matchedSkillsContainer">
+                                        {% if analysis.matched_skills and analysis.matched_skills|length > 0 %}
+                                            {% for skill in analysis.matched_skills %}
+                                                <span class="skill-chip matched-skill" onclick="moveSkill('{{ skill }}', 'matched', 'missing')">
+                                                    <i class="fas fa-check-circle me-1"></i>{{ skill }}
+                                                    <i class="fas fa-arrow-right ms-2 chip-icon"></i>
+                                                </span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <p class="text-muted"><i class="fas fa-info-circle me-1"></i>No matched skills yet.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
                         <div class="col-md-6">
-                            <h5><i class="fas fa-exclamation-triangle me-2" style="color: #ef4444;"></i>Skills to Develop <small class="text-muted">(Click to add to matched)</small></h5>
-                            <div class="mt-3" id="missingSkillsContainer">
-                                {% if analysis.lacking_skills and analysis.lacking_skills|length > 0 %}
-                                    {% for skill in analysis.lacking_skills %}
-                                        <span class="skill-badge missing" onclick="moveSkill('{{ skill }}', 'missing', 'matched')">
-                                            <i class="fas fa-clock"></i>{{ skill }}
-                                            <i class="fas fa-arrow-left move-icon"></i>
-                                        </span>
-                                    {% endfor %}
-                                {% else %}
-                                    <p class="text-success">🎉 Amazing! You have all required skills!</p>
-                                {% endif %}
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title text-danger mb-3">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Skills to Develop
+                                        <span class="badge bg-danger ms-2 rounded-pill">{{ analysis.lacking_skills|length }}</span>
+                                    </h5>
+                                    <div class="d-flex flex-wrap gap-2" id="missingSkillsContainer">
+                                        {% if analysis.lacking_skills and analysis.lacking_skills|length > 0 %}
+                                            {% for skill in analysis.lacking_skills %}
+                                                <span class="skill-chip missing-skill" onclick="moveSkill('{{ skill }}', 'missing', 'matched')">
+                                                    <i class="fas fa-clock me-1"></i>{{ skill }}
+                                                    <i class="fas fa-arrow-left ms-2 chip-icon"></i>
+                                                </span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <p class="text-success">🎉 Amazing! You have all required skills!</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4" style="background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.3); color: #60a5fa;">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        <strong>AI Recommendation:</strong> Focus on developing the missing skills first. 
+                        We've created a personalized roadmap to help you achieve your goal in the shortest time possible.
                     </div>
                 </div>
                 
@@ -330,48 +385,41 @@
         
         function moveSkill(skill, from, to) {
             if (from === 'matched' && to === 'missing') {
-                // Move from matched to missing
                 currentMatchedSkills = currentMatchedSkills.filter(s => s !== skill);
                 currentMissingSkills.push(skill);
             } else if (from === 'missing' && to === 'matched') {
-                // Move from missing to matched
                 currentMissingSkills = currentMissingSkills.filter(s => s !== skill);
                 currentMatchedSkills.push(skill);
             }
-            
-            // Update UI
             updateSkillsDisplay();
             updateReadinessScore();
         }
         
         function updateSkillsDisplay() {
-            // Update matched skills container
             const matchedContainer = document.getElementById('matchedSkillsContainer');
             if (currentMatchedSkills.length > 0) {
                 matchedContainer.innerHTML = currentMatchedSkills.map(skill => `
-                    <span class="skill-badge matched" onclick="moveSkill('${skill}', 'matched', 'missing')">
-                        <i class="fas fa-check"></i>${skill}
-                        <i class="fas fa-arrow-right move-icon"></i>
+                    <span class="skill-chip matched-skill" onclick="moveSkill('${skill}', 'matched', 'missing')">
+                        <i class="fas fa-check-circle me-1"></i>${skill}
+                        <i class="fas fa-arrow-right ms-2 chip-icon"></i>
                     </span>
                 `).join('');
             } else {
                 matchedContainer.innerHTML = '<p class="text-muted"><i class="fas fa-info-circle me-1"></i>No matched skills yet.</p>';
             }
             
-            // Update missing skills container
             const missingContainer = document.getElementById('missingSkillsContainer');
             if (currentMissingSkills.length > 0) {
                 missingContainer.innerHTML = currentMissingSkills.map(skill => `
-                    <span class="skill-badge missing" onclick="moveSkill('${skill}', 'missing', 'matched')">
-                        <i class="fas fa-clock"></i>${skill}
-                        <i class="fas fa-arrow-left move-icon"></i>
+                    <span class="skill-chip missing-skill" onclick="moveSkill('${skill}', 'missing', 'matched')">
+                        <i class="fas fa-clock me-1"></i>${skill}
+                        <i class="fas fa-arrow-left ms-2 chip-icon"></i>
                     </span>
                 `).join('');
             } else {
                 missingContainer.innerHTML = '<p class="text-success">🎉 Amazing! You have all required skills!</p>';
             }
             
-            // Update counts
             document.getElementById('matchedCount').innerText = currentMatchedSkills.length;
             document.getElementById('missingCount').innerText = currentMissingSkills.length;
         }
@@ -379,18 +427,16 @@
         function updateReadinessScore() {
             const totalSkills = currentMatchedSkills.length + currentMissingSkills.length;
             const newScore = totalSkills > 0 ? Math.round((currentMatchedSkills.length / totalSkills) * 100) : 0;
-            
             document.getElementById('readinessScore').innerText = newScore + '%';
             document.getElementById('scoreProgress').style.width = newScore + '%';
             
-            // Update message
             const messageContainer = document.getElementById('scoreMessage');
             if (newScore >= 70) {
-                messageContainer.innerHTML = '<span class="badge bg-success">Excellent! You\'re well prepared!</span>';
+                messageContainer.innerHTML = '<span class="badge bg-success rounded-pill px-3 py-2">Excellent! You\'re well prepared!</span>';
             } else if (newScore >= 40) {
-                messageContainer.innerHTML = '<span class="badge bg-warning text-dark">Good progress! Keep going!</span>';
+                messageContainer.innerHTML = '<span class="badge bg-warning text-dark rounded-pill px-3 py-2">Good progress! Keep going!</span>';
             } else {
-                messageContainer.innerHTML = '<span class="badge bg-danger">You have some work to do!</span>';
+                messageContainer.innerHTML = '<span class="badge bg-danger rounded-pill px-3 py-2">You have some work to do!</span>';
             }
         }
         
@@ -423,7 +469,6 @@
                 const data = await response.json();
                 
                 if (data.success) {
-                    // Store updated analysis with new skills
                     sessionStorage.setItem('updatedSkills', JSON.stringify({
                         matched: currentMatchedSkills,
                         missing: currentMissingSkills
